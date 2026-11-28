@@ -1,0 +1,28 @@
+/* the voice wave: five coloured sine lines sliding through each other. Low and slow when idle, flowing while the
+   agent is in the conversation, taller with whoever is speaking (--sa-level, 0 to 1). */
+.sa-voicewave { --sa-level: 0; flex: none; display: block; }
+.sa-voicewave svg { display: block; width: 100%; height: 100%; overflow: hidden; }
+/* the lines fade out at both ends instead of stopping at an edge */
+.sa-voicewave { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
+.sa-voicewave-large { width: min(440px, 86%); height: 132px; }
+.sa-voicewave-small { width: 84px; height: 34px; }
+.sa-voicewave-line {
+  fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .85; mix-blend-mode: screen;
+  vector-effect: non-scaling-stroke;
+  animation: sa-slide calc(var(--sa-seconds) * 3) linear infinite;
+}
+.sa-voicewave-small .sa-voicewave-line { stroke-width: 2; }
+.sa-voicewave-live .sa-voicewave-line { opacity: .95; animation-duration: var(--sa-seconds); }
+/* resting: a gentle, slow swell that is already a wave, not a line. In the conversation: half height while
+   listening, up to full with the voice. The scaling is about the middle line of the drawing. */
+.sa-voicewave-swell { transform-origin: 120px 40px; transform: scaleY(.8); transition: transform .14s ease-out; }
+.sa-voicewave-live .sa-voicewave-swell { transform: scaleY(calc(.5 + var(--sa-level) * .5)); }
+@keyframes sa-slide { to { transform: translateX(var(--sa-slide)); } }
+/* on a light surface the colours are laid over each other as ink, not as light */
+.sa-voicewave-light .sa-voicewave-line { mix-blend-mode: multiply; opacity: .9; }
+.sa-voicewave-light.sa-voicewave-live .sa-voicewave-line { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sa-voicewave-line { animation: none !important; }
+  .sa-voicewave-swell { transition: none; }
+}

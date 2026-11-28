@@ -1,0 +1,51 @@
+server:
+  port: ${PORT:8091}
+
+spring:
+  application:
+    name: agent-id-hackathon
+  config:
+    # the keys live in backend/.env (KEY=value lines, no quotes, no comments after a value)
+    import: optional:file:.env[.properties]
+
+app:
+  agent:
+    # the name the agent greets for; an invented bank, so no real company appears in a demo
+    bank-name: ${AGENT_BANK_NAME:Horizon Bank}
+    agora:
+      base-url: https://api.agora.io/api/conversational-ai-agent/v2
+      app-id: ${AGORA_APP_ID:}
+      app-certificate: ${AGORA_APP_CERTIFICATE:}
+      customer-id: ${AGORA_CUSTOMER_ID:}
+      customer-secret: ${AGORA_CUSTOMER_SECRET:}
+    llm:
+      api-key: ${LLM_API_KEY:}
+      # Where Agora sends each turn. In order: AGENT_LLM_URL if set; else our own relay at PUBLIC_BASE_URL/agent/llm
+      # (which repairs empty turns); else straight to Claude.
+      url: ${AGENT_LLM_URL:}
+      upstream: https://api.anthropic.com/v1/messages
+      model: ${AGENT_MODEL:claude-sonnet-5-5}
+      max-tokens: 600
+    murf:
+      api-key: ${MURF_API_KEY:}
+      voice: ${AGENT_MURF_VOICE:hi-IN-poonam}
+      locale: ${AGENT_MURF_LOCALE:en-IN}
+    asr:
+      vendor: ares
+      language: ${AGENT_ASR_LANGUAGE:en-IN}
+    # our own public https address (a tunnel to this backend), once there is one
+    public-base-url: ${PUBLIC_BASE_URL:}
+    # The tools (McpController, POST /agent/mcp) need "Authorization: Bearer <AGENT_MCP_TOKEN>"; empty = the address is 404.
+    mcp-token: ${AGENT_MCP_TOKEN:}
+    # Where Agora reaches the tools. Empty = our own address, PUBLIC_BASE_URL/agent/mcp. Set it to an access proxy's
+    # https address (AgntID) to put that proxy between the agent and the tools.
+    tools-url: ${AGENT_TOOLS_URL:}
+    # AgntID: with mcp-url set (the AgntID runtime on this machine), every tool call the agent makes goes to AgntID,
+    # which decides and then calls the real tools at /internal/mcp. Empty = the tools are called directly.
+    agntid:
+      mcp-url: ${AGNTID_MCP_URL:}
+      agent-id: ${AGNTID_AGENT_ID:horizon-voice-agent-v1}
+      # the tool prefix chosen for our server in the AgntID portal, as the runtime writes it in tool names
+      tool-prefix: ${AGNTID_TOOL_PREFIX:horizon_}
+    # the agent leaves by itself after this long with nobody in the conversation
+    idle-seconds: 120
