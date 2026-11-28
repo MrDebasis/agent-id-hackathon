@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How AgntID sits between the voice agent and its tools</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <rect width="900" height="640" fill="#ffffff"/>
+  <text x="450" y="38" text-anchor="middle" font-size="20" font-weight="600" fill="#2C2C2A">One tool call, checked by AgntID</text>
+
+  <g font-size="16" font-weight="600" text-anchor="middle">
+    <rect x="300" y="60" width="300" height="48" rx="8" fill="#F1EFE8" stroke="#888780"/>
+    <text x="450" y="90" fill="#2C2C2A">Customer speaks in the browser</text>
+
+    <rect x="300" y="138" width="300" height="60" rx="8" fill="#F1EFE8" stroke="#888780"/>
+    <text x="450" y="163" fill="#2C2C2A">Agora + Claude (the agent)</text>
+    <text x="450" y="185" font-size="13" font-weight="400" fill="#5F5E5A">hears the request, picks a tool</text>
+
+    <rect x="300" y="228" width="300" height="60" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+    <text x="450" y="253" fill="#26215C">Our backend gateway  /agent/mcp</text>
+    <text x="450" y="275" font-size="13" font-weight="400" fill="#534AB7">sends the customer's own words + the call</text>
+
+    <rect x="660" y="228" width="200" height="60" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+    <text x="760" y="253" fill="#04342C">AgntID portal</text>
+    <text x="760" y="275" font-size="13" font-weight="400" fill="#0F6E56">rules in, audit log out</text>
+
+    <rect x="60" y="322" width="780" height="150" rx="12" fill="none" stroke="#1D9E75" stroke-dasharray="6 5"/>
+    <text x="450" y="348" fill="#04342C">AgntID runtime — Docker, on the customer's own machine</text>
+
+    <rect x="90" y="372" width="220" height="70" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+    <text x="200" y="400" fill="#04342C">1. Intent check</text>
+    <text x="200" y="424" font-size="13" font-weight="400" fill="#0F6E56">does the call match what was said?</text>
+
+    <rect x="340" y="372" width="220" height="70" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+    <text x="450" y="400" fill="#04342C">2. Policy check</text>
+    <text x="450" y="424" font-size="13" font-weight="400" fill="#0F6E56">e.g. refund amount 1 to 2,000</text>
+
+    <rect x="590" y="372" width="220" height="70" rx="8" fill="#E1F5EE" stroke="#0F6E56"/>
+    <text x="700" y="400" fill="#04342C">3. Output shield</text>
+    <text x="700" y="424" font-size="13" font-weight="400" fill="#0F6E56">only approved facts go back</text>
+
+    <rect x="110" y="514" width="300" height="64" rx="8" fill="#EEEDFE" stroke="#534AB7"/>
+    <text x="260" y="541" fill="#26215C">Allowed → real tools run</text>
+    <text x="260" y="563" font-size="13" font-weight="400" fill="#534AB7">/internal/mcp · not reachable from outside</text>
+
+    <rect x="490" y="514" width="300" height="64" rx="8" fill="#FCEBEB" stroke="#A32D2D"/>
+    <text x="640" y="541" fill="#501313">Blocked → tool never runs</text>
+    <text x="640" y="563" font-size="13" font-weight="400" fill="#A32D2D">the agent says it is not allowed</text>
+  </g>
+
+  <g stroke="#5F5E5A" stroke-width="1.6" fill="none" marker-end="url(#a)">
+    <line x1="450" y1="108" x2="450" y2="130"/>
+    <line x1="450" y1="198" x2="450" y2="220"/>
+    <line x1="450" y1="288" x2="450" y2="314"/>
+    <line x1="760" y1="288" x2="760" y2="314" marker-start="url(#a)"/>
+    <line x1="310" y1="407" x2="332" y2="407"/>
+    <line x1="560" y1="407" x2="582" y2="407"/>
+    <line x1="260" y1="472" x2="260" y2="506"/>
+    <line x1="640" y1="472" x2="640" y2="506"/>
+  </g>
+
+  <g font-size="13" fill="#444441">
+    <rect x="110" y="604" width="14" height="14" rx="3" fill="#EEEDFE" stroke="#534AB7"/><text x="132" y="616">Our code</text>
+    <rect x="220" y="604" width="14" height="14" rx="3" fill="#E1F5EE" stroke="#0F6E56"/><text x="242" y="616">AgntID</text>
+    <rect x="320" y="604" width="14" height="14" rx="3" fill="#F1EFE8" stroke="#888780"/><text x="342" y="616">Voice and model</text>
+    <text x="490" y="616">The tools hold no rules of their own. AgntID is the only gate.</text>
+  </g>
+</svg>

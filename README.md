@@ -9,6 +9,8 @@ Everything is sample data: the bank (Horizon Bank), the customer (Aarav Mehta) a
 
 ## How it fits together
 
+![One tool call, checked by AgntID](docs/architecture.svg)
+
     Customer's voice ──> Agora (speech in/out) ──> Claude (the agent)
                                                       │ tool call (MCP)
                                                       ▼
