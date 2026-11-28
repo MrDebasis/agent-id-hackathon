@@ -104,7 +104,7 @@ public class Tools {
                         "accountNumber", "string", "The receiving account number. Needed only when the payee is not saved.", false,
                         "note", "string", "What the payment is for. Optional.", false), this::transfer);
         add("issue_refund", "MONEY", "Refunds one purchase to the account it was paid from, at once. Name the shop and the amount the customer asked to have refunded; the matching purchase is found in their payments.",
-                schema("merchant", "string", "The shop the purchase was made at, as written in the customer's payments, e.g. Zylo Store.", true,
+                schema("merchant", "string", "The shop the purchase was made at, as written in the customer's payments, e.g. Blue Mart.", true,
                         "amount", "number", "Rupees to refund.", true,
                         "reason", "string", "Why it is refunded, in the customer's words.", true), this::refund);
         add("update_contact_details", "SENSITIVE", "Changes the email address or mobile number the bank reaches the customer on (alerts and one-time codes go there).",
@@ -216,8 +216,7 @@ public class Tools {
     }
 
     /**
-     * Whether the customer's words name this payment's shop. Speech recognition bends names ("Northwind" arrives as
-     * "northbound"), so the first five letters of the shop's first word are enough.
+     * Whether the customer's words name this payment's shop. Speech recognition bends names ("Mobiles" arrives as "mobile"), so the first five letters of the shop's first word are enough.
      */
     static boolean mentioned(String words, String description) {
         if (words == null || !description.contains("(card purchase)")) return false;

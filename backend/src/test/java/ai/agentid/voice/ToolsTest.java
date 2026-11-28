@@ -75,16 +75,16 @@ class ToolsTest {
 
     @Test
     void aRefundFindsThePurchaseByShopAndAmountAndCannotExceedWhatWasPaid() {
-        assertThat(call("issue_refund", "merchant", "Zylo Store", "amount", 1499, "reason", "charged twice").refused()).isFalse();
-        assertThat(session.bank.byLast4("9034").amount).isEqualByComparingTo(new BigDecimal("48271.00"));
-        assertThat(session.bank.payment("PAY-2041").status).isEqualTo("Refunded");
+        assertThat(call("issue_refund", "merchant", "Blue Mart", "amount", 1200, "reason", "charged twice").refused()).isFalse();
+        assertThat(session.bank.byLast4("9034").amount).isEqualByComparingTo(new BigDecimal("51200.00"));
+        assertThat(session.bank.payment("PAY-3005").status).isEqualTo("Refunded");
         // the second charge at the same shop is the next one found; after that there is nothing left there
-        assertThat(call("issue_refund", "merchant", "zylo", "amount", 1499, "reason", "again").refused()).isFalse();
-        assertThat(session.bank.payment("PAY-2040").status).isEqualTo("Refunded");
-        assertThat(call("issue_refund", "merchant", "Zylo Store", "amount", 1, "reason", "again").refused()).isTrue();
-        assertThat(call("issue_refund", "merchant", "Zylo Store", "amount", 5000, "reason", "too much").refused()).isTrue();
+        assertThat(call("issue_refund", "merchant", "blue", "amount", 1200, "reason", "again").refused()).isFalse();
+        assertThat(session.bank.payment("PAY-3004").status).isEqualTo("Refunded");
+        assertThat(call("issue_refund", "merchant", "Blue Mart", "amount", 1, "reason", "again").refused()).isTrue();
+        assertThat(call("issue_refund", "merchant", "Blue Mart", "amount", 5000, "reason", "too much").refused()).isTrue();
         assertThat(call("issue_refund", "merchant", "Nowhere Shop", "amount", 100, "reason", "x").refused()).isTrue();
-        assertThat(call("issue_refund", "merchant", "Metro Cafe", "amount", 450, "reason", "charged twice").say()).contains("PAY-2045");
+        assertThat(call("issue_refund", "merchant", "Coffee House", "amount", 450, "reason", "charged twice").say()).contains("PAY-3007");
     }
 
     @Test
@@ -117,12 +117,12 @@ class ToolsTest {
 
     @Test
     void whenTheCustomerNamedAShopOnlyItsPaymentsAreListedEvenIfMisheard() {
-        session.taskWords = "Refund my northbound electronics purchase";
+        session.taskWords = "Refund my star mobile purchase";
         call("get_payment_history", "limit", 10);
         assertThat(session.cards.get(0).table().rows()).hasSize(1);
-        assertThat(session.cards.get(0).table().rows().get(0)).contains("PAY-2038");
+        assertThat(session.cards.get(0).table().rows().get(0)).contains("PAY-3003");
 
-        session.taskWords = "So I got charged twice by a Jolo store. Refund the duplicate charge.";
+        session.taskWords = "So I got charged twice by a blew mart. Refund the duplicate charge.";
         call("get_payment_history", "limit", 10);
         assertThat(session.cards.get(1).table().rows()).hasSize(2);
         session.cards.clear();

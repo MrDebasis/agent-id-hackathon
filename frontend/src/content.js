@@ -7,7 +7,7 @@ export const content = {
     live: 'Listening',
     hint: 'Press Talk and speak. The agent answers aloud, and the conversation is written here.',
     triesLabel: 'Things to say',
-    tries: ['What is my savings balance?', 'I was charged twice by Zylo Store', 'Send five thousand rupees to Riya Mehta'],
+    tries: ['What is my savings balance?', 'I was charged twice by Blue Mart', 'Send five thousand rupees to Riya Mehta'],
   },
   state: {
     idle: 'Ready when you are',

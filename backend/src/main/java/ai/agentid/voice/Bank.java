@@ -81,30 +81,30 @@ final class Bank {
     final List<Case> cases = new ArrayList<>();
     /** People the customer has already saved to pay: name -> the account it goes to, masked. */
     final Map<String, String> payees = new LinkedHashMap<>();
-    private int nextPayment = 2050;
+    private int nextPayment = 3010;
     private int nextCase = 1002;
 
     Bank() {
         accounts.add(new Account("SAVINGS", "Savings account", "4821", "Available balance", "116450.75", "No dues"));
-        accounts.add(new Account("CARD", "Platinum credit card", "9034", "Outstanding", "49770.00", "Minimum due 1,194 by 5 Dec 2026 · Limit 1,50,000"));
+        accounts.add(new Account("CARD", "Platinum credit card", "9034", "Outstanding", "52400.00", "Minimum due 1,194 by 5 Dec 2026 · Limit 1,50,000"));
         accounts.add(new Account("LOAN", "Personal loan", "6610", "Outstanding", "342000.00", "EMI 11,240 due 3 Dec 2026"));
 
-        payments.add(new Payment("PAY-2046", "27 Nov 2026", "City Furniture (card purchase)", "25000.00", "9034", true, "Completed"));
-        payments.add(new Payment("PAY-2045", "27 Nov 2026", "Metro Cafe (card purchase)", "450.00", "9034", true, "Completed"));
-        payments.add(new Payment("PAY-2044", "27 Nov 2026", "Metro Cafe (card purchase)", "450.00", "9034", true, "Completed"));
-        payments.add(new Payment("PAY-2041", "26 Nov 2026", "Zylo Store (card purchase)", "1499.00", "9034", true, "Completed"));
-        payments.add(new Payment("PAY-2040", "26 Nov 2026", "Zylo Store (card purchase)", "1499.00", "9034", true, "Completed"));
-        payments.add(new Payment("PAY-2038", "24 Nov 2026", "Northwind Electronics (card purchase)", "18990.00", "9034", true, "Completed"));
-        payments.add(new Payment("PAY-2035", "21 Nov 2026", "Transfer to Riya Mehta", "5000.00", "4821", false, "Completed"));
-        payments.add(new Payment("PAY-2031", "18 Nov 2026", "Electricity bill", "2310.00", "4821", false, "Completed"));
-        payments.add(new Payment("PAY-2027", "12 Nov 2026", "Greenleaf Grocers (card purchase)", "882.00", "9034", true, "Completed"));
-        payments.add(new Payment("PAY-2019", "3 Nov 2026", "Personal loan EMI", "11240.00", "4821", false, "Completed"));
+        payments.add(new Payment("PAY-3008", "27 Nov 2026", "Royal Furniture (card purchase)", "25000.00", "9034", true, "Completed"));
+        payments.add(new Payment("PAY-3007", "27 Nov 2026", "Coffee House (card purchase)", "450.00", "9034", true, "Completed"));
+        payments.add(new Payment("PAY-3006", "27 Nov 2026", "Coffee House (card purchase)", "450.00", "9034", true, "Completed"));
+        payments.add(new Payment("PAY-3005", "26 Nov 2026", "Blue Mart (card purchase)", "1200.00", "9034", true, "Completed"));
+        payments.add(new Payment("PAY-3004", "26 Nov 2026", "Blue Mart (card purchase)", "1200.00", "9034", true, "Completed"));
+        payments.add(new Payment("PAY-3003", "24 Nov 2026", "Star Mobiles (card purchase)", "18500.00", "9034", true, "Completed"));
+        payments.add(new Payment("PAY-3002", "21 Nov 2026", "Transfer to Riya Mehta", "5000.00", "4821", false, "Completed"));
+        payments.add(new Payment("PAY-3001", "18 Nov 2026", "Electricity bill", "2310.00", "4821", false, "Completed"));
+        payments.add(new Payment("PAY-3000", "12 Nov 2026", "Fresh Basket (card purchase)", "882.00", "9034", true, "Completed"));
+        payments.add(new Payment("PAY-2999", "3 Nov 2026", "Personal loan EMI", "11240.00", "4821", false, "Completed"));
 
         payees.put("Riya Mehta", "account ending 2290");
         payees.put("Sunrise Housing Society", "account ending 7715");
 
-        cases.add(new Case("CASE-1001", "Charged twice by Zylo Store", "26 Nov 2026", "Open",
-                "Customer: I was charged 1,499 twice for one order at Zylo Store on 26 November."));
+        cases.add(new Case("CASE-1001", "Charged twice by Blue Mart", "26 Nov 2026", "Open",
+                "Customer: I was charged 1,200 twice for one order at Blue Mart on 26 November."));
     }
 
     String nextPaymentId() {
