@@ -169,8 +169,16 @@ public class McpController {
             if (why.startsWith("Unknown tool")) why = "This tool is not approved for the agent in AgntID, so the runtime does not offer it at all.";
             session.cards.add(new Sessions.Card(session.seq.incrementAndGet(), name, tool.kind(), true, "Blocked by AgntID", List.of(
                     new Sessions.Fact("The customer asked", session.taskWords == null ? "" : session.taskWords)), null, why, shown, "BLOCKED", verdict.checks()));
-            say = "BLOCKED by the bank's access control (AgntID): " + why + " Nothing was done. Tell the customer plainly that you are not allowed "
-                    + "to do this here, and offer to open a case. Do not try again or another way.";
+            // An intent denial means the call did not match the customer's words AS HEARD. On a voice line that is
+            // often a misheard word, so the agent asks the customer to say it again: their new words become the task,
+            // and the same call is then judged against them. Any other denial is final.
+            boolean intent = why.contains("[TOOL_NOT_RELEVANT]") || why.contains("[DECISION_CALL_deny]");
+            say = "BLOCKED by the bank's access control (AgntID): " + why + " Nothing was done. " + (intent
+                    ? "What you tried does not match the customer's words as they were heard: \"" + (session.taskWords == null ? "" : session.taskWords)
+                    + "\". They may have been misheard. Tell the customer you want to be sure you heard them right, and ask them to say in one "
+                    + "full sentence what they want, with the account, amount or name. Try again only after they have said it again; if it is "
+                    + "blocked a second time, say you are not allowed to do this here and offer to open a case."
+                    : "Tell the customer plainly that you are not allowed to do this here, and offer to open a case. Do not try again or another way.");
             log.info("AgntID blocked {}: {}", name, why.replaceAll("\\s+", " "));
         }
         return result(id, Map.of("content", List.of(Map.of("type", "text", "text", say)), "isError", false));
