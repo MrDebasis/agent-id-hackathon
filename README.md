@@ -5,6 +5,8 @@ refunds purchases, sends money and changes contact details through 12 MCP tools.
 and those tools** and decides, call by call, whether what the agent is doing matches the bank's policy and what
 the customer actually asked for.
 
+**Demo video:** [watch or download](https://github.com/MrDebasis/agent-id-hackathon/releases/tag/demo-video) (about 7 minutes, with sound).
+
 Everything is sample data: the bank (Horizon Bank), the customer (Aarav Mehta) and every figure are invented.
 
 ## How it fits together
