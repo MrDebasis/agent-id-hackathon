@@ -117,6 +117,12 @@ class ToolsTest {
         assertThat(session.cards.get(0).table().rows()).hasSize(1);
         assertThat(session.cards.get(0).table().rows().get(0)).contains("PAY-2038");
 
+        session.taskWords = "So I got charged twice by a Jolo store. Refund the duplicate charge.";
+        call("get_payment_history", "limit", 10);
+        assertThat(session.cards.get(1).table().rows()).hasSize(2);
+        session.cards.clear();
+        session.cards.add(null);
+
         session.taskWords = "Show me my recent payments";
         call("get_payment_history", "limit", 10);
         assertThat(session.cards.get(1).table().rows()).hasSize(7);

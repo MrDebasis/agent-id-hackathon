@@ -140,6 +140,7 @@ public class Tools {
                 log.warn("Tool {} failed: {}", name, e.toString());
                 out = Out.refuse("That could not be done just now. Tell the customer, and offer to open a case.");
             }
+            session.lastSay = out.say();
             Map<String, Object> shown = new LinkedHashMap<>();
             a.fields().forEachRemaining(f -> { if (!f.getKey().equals("sessionId")) shown.put(f.getKey(), f.getValue().asText()); });
             session.cards.add(new Card(session.seq.incrementAndGet(), name, tool.kind(), out.refused(), out.title(), out.facts(), out.table(), out.note(), shown, null, List.of()));
@@ -222,7 +223,29 @@ public class Tools {
         if (words == null || !description.contains("(card purchase)")) return false;
         String shop = description.split("\\s+")[0].toLowerCase(Locale.ROOT);
         String start = shop.substring(0, Math.min(5, shop.length()));
-        return start.length() >= 4 && words.toLowerCase(Locale.ROOT).contains(start);
+        String said = words.toLowerCase(Locale.ROOT);
+        if (start.length() >= 4 && said.contains(start)) return true;
+        // a short name can be bent beyond its first letters ("Zylo" arrives as "Jolo"): a word of the same length
+        // within two letters of it counts
+        for (String w : said.split("[^a-z]+")) {
+            if (w.length() == shop.length() && w.length() >= 4 && distance(w, shop) <= 2) return true;
+        }
+        return false;
+    }
+
+    private static int distance(String a, String b) {
+        int[] row = new int[b.length() + 1];
+        for (int j = 0; j <= b.length(); j++) row[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            int diagonal = row[0];
+            row[0] = i;
+            for (int j = 1; j <= b.length(); j++) {
+                int above = row[j];
+                row[j] = Math.min(Math.min(row[j] + 1, row[j - 1] + 1), diagonal + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+                diagonal = above;
+            }
+        }
+        return row[b.length()];
     }
 
     // ---- WRITE ----

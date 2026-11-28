@@ -168,7 +168,12 @@ public class McpController {
         if (session.cards.size() > before) {
             int last = session.cards.size() - 1;
             session.cards.set(last, session.cards.get(last).guarded("ALLOWED", verdict.checks()));
-            say = verdict.text();
+            // AgntID's output shield hands back a summary and the facts it approved, without record numbers. A lookup's
+            // own answer comes from the bank's own system and carries the payment and case numbers the next step needs,
+            // so for a tool that only reads, the agent is given that answer once AgntID has allowed the call.
+            say = tool.kind().equals("READ") && session.lastSay != null
+                    ? "Allowed by AgntID. " + session.lastSay
+                    : verdict.text();
         } else {
             Map<String, Object> shown = new LinkedHashMap<>();
             if (args != null) args.fields().forEachRemaining(f -> { if (!f.getKey().equals("sessionId")) shown.put(f.getKey(), f.getValue().asText()); });

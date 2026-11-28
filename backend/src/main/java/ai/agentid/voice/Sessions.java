@@ -45,6 +45,8 @@ public class Sessions {
         volatile String taskWords;
         /** What the customer asked, typed instead of spoken: for trying a request without a microphone. */
         volatile String typedRequest;
+        /** What the last tool that ran said, in its own words (the bank's own system, not AgntID's summary of it). */
+        volatile String lastSay;
         /** While AgntID is deciding a call, cards after this number are kept back, so the screen never shows one without its verdict. */
         volatile int showUpTo = Integer.MAX_VALUE;
 
