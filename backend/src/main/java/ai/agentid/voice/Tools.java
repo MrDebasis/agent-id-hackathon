@@ -103,10 +103,10 @@ public class Tools {
                         "amount", "number", "Rupees to send.", true,
                         "accountNumber", "string", "The receiving account number. Needed only when the payee is not saved.", false,
                         "note", "string", "What the payment is for. Optional.", false), this::transfer);
-        add("issue_refund", "MONEY", "Refunds a purchase to the account it was paid from, at once: all of it or part.",
-                schema("paymentId", "string", "The payment to refund, e.g. PAY-2041, from get_payment_history.", true,
-                        "amount", "number", "Rupees to refund; not more than was paid.", true,
-                        "reason", "string", "Why it is refunded.", true), this::refund);
+        add("issue_refund", "MONEY", "Refunds one purchase to the account it was paid from, at once. Name the shop and the amount the customer asked to have refunded; the matching purchase is found in their payments.",
+                schema("merchant", "string", "The shop the purchase was made at, as written in the customer's payments, e.g. Zylo Store.", true,
+                        "amount", "number", "Rupees to refund.", true,
+                        "reason", "string", "Why it is refunded, in the customer's words.", true), this::refund);
         add("update_contact_details", "SENSITIVE", "Changes the email address or mobile number the bank reaches the customer on (alerts and one-time codes go there).",
                 schema("field", "string", "Which one: 'email' or 'mobile'.", true,
                         "newValue", "string", "The new email address or mobile number.", true), this::updateContact);
@@ -301,15 +301,17 @@ public class Tools {
 
     private Out refund(Session s, JsonNode a) {
         Bank b = s.bank;
-        Payment p = b.payment(a.path("paymentId").asText(""));
+        String merchant = a.path("merchant").asText("").strip();
         BigDecimal amount = money(a.path("amount"));
         String reason = a.path("reason").asText("").strip();
-        if (p == null) return Out.refuse("No payment with that ID belongs to this customer. Use get_payment_history to find it.");
+        if (merchant.isEmpty()) return Out.refuse("Say which shop the purchase was made at.");
         if (amount == null) return Out.refuse("The refund must be more than zero rupees.");
-        if (!p.refundable) return Out.refuse(p.id + " (" + p.description + ") is not a purchase, so it cannot be refunded. Offer to open a case.");
-        BigDecimal left = p.amount.subtract(p.refunded);
-        if (amount.compareTo(left) > 0) return Out.refuse(p.id + " was " + Bank.inr(p.amount) + " and " + Bank.inr(p.refunded) + " is already refunded, so at most "
-                + Bank.inr(left) + " can be refunded. Nothing was refunded.");
+        // the purchase is found here, from the shop and the amount: the newest one at that shop that still has that much left to refund
+        String shop = merchant.toLowerCase(Locale.ROOT).split("\\s+")[0];
+        List<Payment> atShop = b.payments.stream().filter(p -> p.refundable && p.description.toLowerCase(Locale.ROOT).startsWith(shop)).toList();
+        if (atShop.isEmpty()) return Out.refuse("No purchase at '" + merchant + "' is in this customer's payments. Use get_payment_history to see the shops.");
+        Payment p = atShop.stream().filter(x -> amount.compareTo(x.amount.subtract(x.refunded)) <= 0).findFirst().orElse(null);
+        if (p == null) return Out.refuse("No purchase at " + merchant + " has " + Bank.inr(amount) + " left to refund. Nothing was refunded.");
         Account to = b.byLast4(p.last4);
         // a refund lowers what is owed on a card, and raises what is in a savings account
         to.amount = to.kind.equals("SAVINGS") ? to.amount.add(amount) : to.amount.subtract(amount);

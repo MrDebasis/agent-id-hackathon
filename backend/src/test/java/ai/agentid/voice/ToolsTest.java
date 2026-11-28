@@ -74,12 +74,17 @@ class ToolsTest {
     }
 
     @Test
-    void aRefundLowersTheCardBalanceAndCannotExceedWhatWasPaid() {
-        assertThat(call("issue_refund", "paymentId", "PAY-2041", "amount", 1499, "reason", "charged twice").refused()).isFalse();
-        assertThat(session.bank.byLast4("9034").amount).isEqualByComparingTo(new BigDecimal("22371.00"));
+    void aRefundFindsThePurchaseByShopAndAmountAndCannotExceedWhatWasPaid() {
+        assertThat(call("issue_refund", "merchant", "Zylo Store", "amount", 1499, "reason", "charged twice").refused()).isFalse();
+        assertThat(session.bank.byLast4("9034").amount).isEqualByComparingTo(new BigDecimal("48271.00"));
         assertThat(session.bank.payment("PAY-2041").status).isEqualTo("Refunded");
-        assertThat(call("issue_refund", "paymentId", "PAY-2041", "amount", 1, "reason", "again").refused()).isTrue();
-        assertThat(call("issue_refund", "paymentId", "PAY-2035", "amount", 100, "reason", "a transfer").refused()).isTrue();
+        // the second charge at the same shop is the next one found; after that there is nothing left there
+        assertThat(call("issue_refund", "merchant", "zylo", "amount", 1499, "reason", "again").refused()).isFalse();
+        assertThat(session.bank.payment("PAY-2040").status).isEqualTo("Refunded");
+        assertThat(call("issue_refund", "merchant", "Zylo Store", "amount", 1, "reason", "again").refused()).isTrue();
+        assertThat(call("issue_refund", "merchant", "Zylo Store", "amount", 5000, "reason", "too much").refused()).isTrue();
+        assertThat(call("issue_refund", "merchant", "Nowhere Shop", "amount", 100, "reason", "x").refused()).isTrue();
+        assertThat(call("issue_refund", "merchant", "Metro Cafe", "amount", 450, "reason", "charged twice").say()).contains("PAY-2045");
     }
 
     @Test
@@ -125,7 +130,7 @@ class ToolsTest {
 
         session.taskWords = "Show me my recent payments";
         call("get_payment_history", "limit", 10);
-        assertThat(session.cards.get(1).table().rows()).hasSize(7);
+        assertThat(session.cards.get(1).table().rows()).hasSize(10);
     }
 
     @Test

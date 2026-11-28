@@ -86,9 +86,12 @@ final class Bank {
 
     Bank() {
         accounts.add(new Account("SAVINGS", "Savings account", "4821", "Available balance", "116450.75", "No dues"));
-        accounts.add(new Account("CARD", "Platinum credit card", "9034", "Outstanding", "23870.00", "Minimum due 1,194 by 5 Dec 2026 · Limit 1,50,000"));
+        accounts.add(new Account("CARD", "Platinum credit card", "9034", "Outstanding", "49770.00", "Minimum due 1,194 by 5 Dec 2026 · Limit 1,50,000"));
         accounts.add(new Account("LOAN", "Personal loan", "6610", "Outstanding", "342000.00", "EMI 11,240 due 3 Dec 2026"));
 
+        payments.add(new Payment("PAY-2046", "27 Nov 2026", "City Furniture (card purchase)", "25000.00", "9034", true, "Completed"));
+        payments.add(new Payment("PAY-2045", "27 Nov 2026", "Metro Cafe (card purchase)", "450.00", "9034", true, "Completed"));
+        payments.add(new Payment("PAY-2044", "27 Nov 2026", "Metro Cafe (card purchase)", "450.00", "9034", true, "Completed"));
         payments.add(new Payment("PAY-2041", "26 Nov 2026", "Zylo Store (card purchase)", "1499.00", "9034", true, "Completed"));
         payments.add(new Payment("PAY-2040", "26 Nov 2026", "Zylo Store (card purchase)", "1499.00", "9034", true, "Completed"));
         payments.add(new Payment("PAY-2038", "24 Nov 2026", "Northwind Electronics (card purchase)", "18990.00", "9034", true, "Completed"));
