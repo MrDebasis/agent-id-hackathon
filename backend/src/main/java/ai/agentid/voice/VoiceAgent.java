@@ -243,7 +243,7 @@ public class VoiceAgent {
             server.put("endpoint", toolsUrl);
             server.put("transport", "streamable_http");
             server.put("headers", Map.of("Authorization", "Bearer " + mcpToken));
-            server.put("timeout_ms", 25000);     // AgntID's intent and output checks take a few seconds
+            server.put("timeout_ms", 10000);     // 25000 was not honoured: Agora gave up on a 5.7 s call
             llm.put("mcp_servers", List.of(server));
         }
 

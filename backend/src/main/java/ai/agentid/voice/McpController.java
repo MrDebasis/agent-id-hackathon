@@ -51,6 +51,14 @@ public class McpController {
         this.gateway = gateway;
         this.sessions = sessions;
         this.voice = voice;
+        if (gateway.enabled()) {
+            java.util.concurrent.ScheduledExecutorService early = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "agntid-task-ahead");
+                t.setDaemon(true);
+                return t;
+            });
+            early.scheduleWithFixedDelay(this::openTasksAhead, 3, 1, java.util.concurrent.TimeUnit.SECONDS);
+        }
         this.token = token == null ? new byte[0] : token.strip().getBytes(StandardCharsets.UTF_8);
     }
 
@@ -195,6 +203,18 @@ public class McpController {
         }
         session.showUpTo = Integer.MAX_VALUE;
         return result(id, Map.of("content", List.of(Map.of("type", "text", "text", say)), "isError", false));
+    }
+
+    /** Once a second: for each open conversation, the AgntID task for the customer's newest words is opened if it is not already. */
+    private void openTasksAhead() {
+        for (Sessions.Session session : sessions.all()) {
+            try {
+                String words = customerWords(session);
+                if (!words.startsWith("(the customer has not") && !words.equals(session.taskWords)) gateway.prepare(session, words);
+            } catch (RuntimeException e) {
+                log.debug("Task ahead of time skipped: {}", e.toString());
+            }
+        }
     }
 
     /** What the customer asked for, in their own words: typed for a test, else their last two spoken turns. */

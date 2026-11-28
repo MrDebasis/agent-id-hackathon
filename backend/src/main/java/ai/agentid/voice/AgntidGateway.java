@@ -147,6 +147,22 @@ public class AgntidGateway {
         }
     }
 
+    /**
+     * Opens the task for the customer's newest words ahead of any tool call. Opening a task is the slow part (AgntID
+     * analyses the request), so it is done while the model is still thinking, and the tool call that follows finds
+     * the task ready. Nothing is decided here: every call is still checked when it is made.
+     */
+    public synchronized void prepare(Session session, String customerWords) {
+        if (!enabled()) return;
+        try {
+            taskFor(session, customerWords);
+        } catch (IOException | RuntimeException e) {
+            log.info("AgntID task was not opened ahead of time: {}", e.toString());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     /** Closes the conversation's open task, if any. */
     public synchronized void close(Session session) {
         if (!enabled() || session.taskId == null) return;

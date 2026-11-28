@@ -67,6 +67,10 @@ public class Sessions {
         return s;
     }
 
+    java.util.Collection<Session> all() {
+        return open.values();
+    }
+
     Session find(String key) {
         return key == null ? null : open.get(key.strip());
     }
