@@ -219,6 +219,11 @@ public class McpController {
 
     /** What the customer asked for, in their own words: typed for a test, else their last two spoken turns. */
     private String customerWords(Sessions.Session session) {
+        return Heard.repair(heardWords(session), session.bank);
+    }
+
+    /** The words as speech recognition wrote them, before any repair. */
+    private String heardWords(Sessions.Session session) {
         if (session.typedRequest != null && !session.typedRequest.isEmpty()) return session.typedRequest;
         List<VoiceAgent.Line> lines = voice.transcript(session.key);
         if (lines == null) lines = List.of();

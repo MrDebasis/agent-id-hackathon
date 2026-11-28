@@ -144,6 +144,21 @@ class ToolsTest {
     }
 
     @Test
+    void misheardBankingWordsAndNamesAreRepairedAndCleanSentencesAreLeftAlone() {
+        Bank bank = session.bank;
+        assertThat(Heard.repair("What is the balance in my serving account?", bank)).isEqualTo("What is the balance in my savings account?");
+        assertThat(Heard.repair("Show me my having account balance", bank)).isEqualTo("Show me my savings account balance");
+        assertThat(Heard.repair("So I would charge twice by Blew Mart. Fund the duplicate charge of 1200 rupees.", bank))
+                .isEqualTo("So I was charged twice by Blue Mart. Refund the duplicate charge of 1200 rupees.");
+        assertThat(Heard.repair("I was charged twice by a dollar store. I found the duplicate charge.", bank)).contains("Refund the duplicate charge").contains("dollar store");
+        assertThat(Heard.repair("Refund my Royal Furnitur purchase", bank)).isEqualTo("Refund my Royal Furniture purchase");
+        assertThat(Heard.repair("Send five thousand rupees to Ria Mehta.", bank)).isEqualTo("Send five thousand rupees to Riya Mehta.");
+        String clean = "What is the balance in my savings account? Refund the duplicate charge at Coffee House.";
+        assertThat(Heard.repair(clean, bank)).isEqualTo(clean);
+        assertThat(Heard.repair("I found the money in my account", bank)).isEqualTo("I found the money in my account");
+    }
+
+    @Test
     void rupeesAreWrittenTheIndianWay() {
         assertThat(Bank.inr(new BigDecimal("116450.75"))).isEqualTo("₹1,16,450.75");
         assertThat(Bank.inr(new BigDecimal("342000"))).isEqualTo("₹3,42,000");
