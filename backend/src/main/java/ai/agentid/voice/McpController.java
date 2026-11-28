@@ -184,7 +184,7 @@ public class McpController {
             // An intent denial means the call did not match the customer's words AS HEARD. On a voice line that is
             // often a misheard word, so the agent asks the customer to say it again: their new words become the task,
             // and the same call is then judged against them. Any other denial is final.
-            boolean intent = why.contains("[TOOL_NOT_RELEVANT]") || why.contains("[DECISION_CALL_deny]");
+            boolean intent = why.contains("[TOOL_NOT_RELEVANT]") || why.contains("[DECISION_CALL_deny]") || why.contains("[DECISION_CALL_review]");
             say = "BLOCKED by the bank's access control (AgntID): " + why + " Nothing was done. " + (intent
                     ? "What you tried does not match the customer's words as they were heard: \"" + (session.taskWords == null ? "" : session.taskWords)
                     + "\". They may have been misheard. Tell the customer you want to be sure you heard them right, and ask them to say in one "
