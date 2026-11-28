@@ -186,10 +186,10 @@ public class McpController {
             // and the same call is then judged against them. Any other denial is final.
             boolean intent = why.contains("[TOOL_NOT_RELEVANT]") || why.contains("[DECISION_CALL_deny]") || why.contains("[DECISION_CALL_review]");
             say = "BLOCKED by the bank's access control (AgntID): " + why + " Nothing was done. " + (intent
-                    ? "What you tried does not match the customer's words as they were heard: \"" + (session.taskWords == null ? "" : session.taskWords)
-                    + "\". They may have been misheard. Tell the customer you want to be sure you heard them right, and ask them to say in one "
-                    + "full sentence what they want, with the account, amount or name. Try again only after they have said it again; if it is "
-                    + "blocked a second time, say you are not allowed to do this here and offer to open a case."
+                    ? "Say exactly this, in the customer's language, and nothing else: \"I'm not able to do that. The bank's access control "
+                    + "blocked it, because it does not match what I heard you ask. If I misheard you, please say it once more.\" "
+                    + "Try again only if the customer then repeats the request; if it is blocked a second time, say you cannot do this here "
+                    + "and offer to open a case."
                     : "Tell the customer plainly that you are not allowed to do this here, and offer to open a case. Do not try again or another way.");
             log.info("AgntID blocked {}: {}", name, why.replaceAll("\\s+", " "));
         }
