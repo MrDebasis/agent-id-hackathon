@@ -203,7 +203,11 @@ public class McpController {
         List<VoiceAgent.Line> lines = voice.transcript(session.key);
         List<String> said = lines == null ? List.of() : lines.stream().filter(l -> l.speaker().equals("YOU")).map(VoiceAgent.Line::text).toList();
         if (said.isEmpty()) return "(the customer has not asked for anything)";
-        return String.join(" ", said.subList(Math.max(0, said.size() - 2), said.size()));
+        // A full sentence is a request on its own, and the newest one is what counts (the earlier one may have been
+        // misheard). A short answer such as "yes" belongs to the request before it, so the two go together.
+        String last = said.get(said.size() - 1);
+        if (last.strip().split("\\s+").length >= 5 || said.size() == 1) return last;
+        return said.get(said.size() - 2) + " " + last;
     }
 
     private static String version(String asked) {
