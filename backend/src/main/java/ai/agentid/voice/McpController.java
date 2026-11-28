@@ -221,13 +221,20 @@ public class McpController {
     private String customerWords(Sessions.Session session) {
         if (session.typedRequest != null && !session.typedRequest.isEmpty()) return session.typedRequest;
         List<VoiceAgent.Line> lines = voice.transcript(session.key);
-        List<String> said = lines == null ? List.of() : lines.stream().filter(l -> l.speaker().equals("YOU")).map(VoiceAgent.Line::text).toList();
-        if (said.isEmpty()) return "(the customer has not asked for anything)";
-        // A full sentence is a request on its own, and the newest one is what counts (the earlier one may have been
-        // misheard). A short answer such as "yes" belongs to the request before it, so the two go together.
-        String last = said.get(said.size() - 1);
-        if (last.strip().split("\\s+").length >= 5 || said.size() == 1) return last;
-        return said.get(said.size() - 2) + " " + last;
+        if (lines == null) lines = List.of();
+        int last = -1, before = -1;
+        for (int i = lines.size() - 1; i >= 0; i--) {
+            if (!lines.get(i).speaker().equals("YOU")) continue;
+            if (last < 0) last = i;
+            else { before = i; break; }
+        }
+        if (last < 0) return "(the customer has not asked for anything)";
+        if (before < 0) return lines.get(last).text();
+        // The request, the question the assistant put to the customer about it, and the customer's answer. A "yes" means
+        // nothing without the question it answers, so the question travels with it, marked as the assistant's.
+        StringBuilder asked = new StringBuilder();
+        for (int i = before + 1; i < last; i++) asked.append(asked.length() == 0 ? "" : " ").append(lines.get(i).text());
+        return lines.get(before).text() + (asked.length() == 0 ? " " : " (The assistant then said to the customer: " + asked + ") ") + lines.get(last).text();
     }
 
     private static String version(String asked) {
