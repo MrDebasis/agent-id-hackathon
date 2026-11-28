@@ -156,7 +156,14 @@ public class McpController {
         if (session == null) return call(id, params);                     // no such conversation: the tool says so itself
         if (tool.kind().equals("END")) return call(id, params);           // leaving is not an access question
         int before = session.cards.size();
-        AgntidGateway.Verdict verdict = gateway.call(session, name, args, customerWords(session));
+        session.showUpTo = session.seq.get();
+        AgntidGateway.Verdict verdict;
+        try {
+            verdict = gateway.call(session, name, args, customerWords(session));
+        } catch (RuntimeException e) {
+            session.showUpTo = Integer.MAX_VALUE;
+            throw e;
+        }
         String say;
         if (session.cards.size() > before) {
             int last = session.cards.size() - 1;
@@ -181,6 +188,7 @@ public class McpController {
                     : "Tell the customer plainly that you are not allowed to do this here, and offer to open a case. Do not try again or another way.");
             log.info("AgntID blocked {}: {}", name, why.replaceAll("\\s+", " "));
         }
+        session.showUpTo = Integer.MAX_VALUE;
         return result(id, Map.of("content", List.of(Map.of("type", "text", "text", say)), "isError", false));
     }
 

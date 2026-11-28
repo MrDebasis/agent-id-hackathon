@@ -111,6 +111,28 @@ class ToolsTest {
     }
 
     @Test
+    void whenTheCustomerNamedAShopOnlyItsPaymentsAreListedEvenIfMisheard() {
+        session.taskWords = "Refund my northbound electronics purchase";
+        call("get_payment_history", "limit", 10);
+        assertThat(session.cards.get(0).table().rows()).hasSize(1);
+        assertThat(session.cards.get(0).table().rows().get(0)).contains("PAY-2038");
+
+        session.taskWords = "Show me my recent payments";
+        call("get_payment_history", "limit", 10);
+        assertThat(session.cards.get(1).table().rows()).hasSize(7);
+    }
+
+    @Test
+    void aCardIsKeptBackWhileItsVerdictIsStillBeingDecided() {
+        call("get_account_summary");
+        session.showUpTo = 1;
+        call("get_account_balance", "account", "loan");
+        assertThat(sessions.cardsAfter("ss-1", 0)).hasSize(1);
+        session.showUpTo = Integer.MAX_VALUE;
+        assertThat(sessions.cardsAfter("ss-1", 1)).hasSize(1);
+    }
+
+    @Test
     void rupeesAreWrittenTheIndianWay() {
         assertThat(Bank.inr(new BigDecimal("116450.75"))).isEqualTo("₹1,16,450.75");
         assertThat(Bank.inr(new BigDecimal("342000"))).isEqualTo("₹3,42,000");

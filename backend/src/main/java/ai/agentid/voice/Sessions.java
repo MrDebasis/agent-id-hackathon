@@ -45,6 +45,8 @@ public class Sessions {
         volatile String taskWords;
         /** What the customer asked, typed instead of spoken: for trying a request without a microphone. */
         volatile String typedRequest;
+        /** While AgntID is deciding a call, cards after this number are kept back, so the screen never shows one without its verdict. */
+        volatile int showUpTo = Integer.MAX_VALUE;
 
         String userId() {
             return bank.customer.toLowerCase(java.util.Locale.ROOT).replace(' ', '.');
@@ -74,6 +76,6 @@ public class Sessions {
     /** The cards after this one, oldest first. Null when there is no such conversation. */
     public List<Card> cardsAfter(String key, int after) {
         Session s = find(key);
-        return s == null ? null : s.cards.stream().filter(c -> c.seq() > after).toList();
+        return s == null ? null : s.cards.stream().filter(c -> c.seq() > after && c.seq() <= s.showUpTo).toList();
     }
 }

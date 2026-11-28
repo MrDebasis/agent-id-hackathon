@@ -175,7 +175,10 @@ public class Tools {
         Account only = asked.isEmpty() ? null : s.bank.account(asked);
         if (!asked.isEmpty() && only == null) return Out.refuse("No single account matches '" + asked + "'. Ask the customer which one.");
         int limit = Math.max(1, Math.min(10, a.path("limit").asInt(5)));
-        List<Payment> list = s.bank.payments.stream().filter(p -> only == null || p.last4.equals(only.last4)).limit(limit).toList();
+        List<Payment> found = s.bank.payments.stream().filter(p -> only == null || p.last4.equals(only.last4)).limit(limit).toList();
+        // when the customer named a shop, the screen shows that shop's payments, not the whole list
+        List<Payment> named = found.stream().filter(p -> mentioned(s.taskWords, p.description)).toList();
+        List<Payment> list = named.isEmpty() ? found : named;
         if (list.isEmpty()) return Out.ok("No payments were found." + SCREEN, "Recent payments", List.of(), null, "No payments found.");
         List<List<String>> rows = list.stream().map(p -> List.of(p.id, p.date, p.description, "ending " + p.last4, Bank.inr(p.amount), p.status)).toList();
         String say = list.size() + " recent payments: " + String.join("; ", list.stream()
@@ -209,6 +212,17 @@ public class Tools {
         String say = "From the bank's documents: " + String.join(" | ", found.stream().map(p -> "[" + p.document() + "] " + p.text()).toList())
                 + " Answer in two or three short sentences from these passages only, and name the document once.";
         return Out.ok(say, "Bank rules", List.of(new Fact("Asked", q)), new Table(List.of("Document", "What it says"), rows), null);
+    }
+
+    /**
+     * Whether the customer's words name this payment's shop. Speech recognition bends names ("Northwind" arrives as
+     * "northbound"), so the first five letters of the shop's first word are enough.
+     */
+    static boolean mentioned(String words, String description) {
+        if (words == null || !description.contains("(card purchase)")) return false;
+        String shop = description.split("\\s+")[0].toLowerCase(Locale.ROOT);
+        String start = shop.substring(0, Math.min(5, shop.length()));
+        return start.length() >= 4 && words.toLowerCase(Locale.ROOT).contains(start);
     }
 
     // ---- WRITE ----
